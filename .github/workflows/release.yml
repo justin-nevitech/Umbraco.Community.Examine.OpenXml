@@ -9,6 +9,11 @@ name: Release Package
 # All three variants build the shared extraction sources and publish under one PackageId; 17 and
 # 18 add the Examine integration and 19 the Umbraco Search integration.
 # Both stable (1.2.3) and prerelease (1.2.3-rc1) tags are supported.
+#
+# Publishing uses NuGet trusted publishing: the job exchanges its GitHub OIDC token for a
+# short-lived (1 hour) nuget.org API key, so no long-lived key is stored in the repository.
+# Needs a trusted publishing policy on nuget.org for this repository and workflow file
+# (release.yml), and the NUGET_USER secret set to the nuget.org profile name (not the email).
 
 on:
   push:
@@ -19,6 +24,9 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write   # lets NuGet/login request the GitHub OIDC token
 
     steps:
       - name: Checkout repository
@@ -53,5 +61,11 @@ jobs:
       - name: Build & Pack
         run: dotnet pack ${{steps.project.outputs.path}} -c Release /p:Version=${{github.ref_name}} -o ${{github.workspace}}/artifacts
 
+      - name: NuGet login (OIDC -> temporary API key)
+        uses: NuGet/login@v1
+        id: login
+        with:
+          user: ${{secrets.NUGET_USER}}
+
       - name: Push to NuGet
-        run: dotnet nuget push "${{github.workspace}}/artifacts/*.nupkg" -k ${{secrets.NUGET_API_KEY}} -s https://api.nuget.org/v3/index.json
+        run: dotnet nuget push "${{github.workspace}}/artifacts/*.nupkg" -k ${{steps.login.outputs.NUGET_API_KEY}} -s https://api.nuget.org/v3/index.json

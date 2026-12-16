@@ -160,4 +160,4 @@ Project-specific slash commands in `.claude/commands/`:
 Releases are version-aligned: the package major tracks the Umbraco major. Push a semantic version
 tag whose major is 17, 18 or 19 (e.g. `19.0.0`) to trigger the GitHub Actions workflow, which
 selects the matching package project from the tag, runs that major's test suite, then packs and
-publishes to NuGet using the `NUGET_API_KEY` secret. A tag with any other major fails the build.
+publishes to NuGet via trusted publishing (`NuGet/login` exchanges the job's OIDC token for a short-lived key; the nuget.org profile name is in the `NUGET_USER` secret). A tag with any other major fails the build.
