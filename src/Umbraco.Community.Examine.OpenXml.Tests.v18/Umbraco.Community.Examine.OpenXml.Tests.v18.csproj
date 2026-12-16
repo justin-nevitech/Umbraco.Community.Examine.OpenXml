@@ -8,6 +8,8 @@
   <PropertyGroup>
     <!-- Set before the import so it wins over the shared default. -->
     <TargetFramework>net10.0</TargetFramework>
+    <!-- Which integration's sources to compile: Examine (17, 18) or Search (19+). -->
+    <ExamineOpenXmlIntegration>Examine</ExamineOpenXmlIntegration>
   </PropertyGroup>
 
   <Import Project="..\Umbraco.Community.Examine.OpenXml.Tests\Examine.OpenXml.Tests.Shared.props" />

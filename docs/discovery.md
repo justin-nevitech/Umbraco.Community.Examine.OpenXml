@@ -58,9 +58,27 @@ Verified by inspecting each package's `.nuspec` dependency on `Umbraco.Cms.Web.W
 
 **Resolution**: Added `using Smidge;`, `builder.Services.AddSmidge()`, and `app.UseSmidge()` to the v13 `Program.cs`. No explicit NuGet package reference needed since Umbraco already provides Smidge transitively.
 
+### Umbraco 19 Test Site
+
+**Discovery**: Copying the v18 test site's Clean views into the v19 site gave 500 errors — Clean 19's models differ (e.g. `RichTextRow.Content`). Clean 19 installs its own views through a package migration, but only when the files don't already exist.
+
+**Resolution**: Deleted the copied views and let Clean 19 write its own on first boot. The v19 uSync folder carries only the OpenXml additions (search doc type, template, page and sample media); Clean 19's Home has no `categoryList` property, so that line was removed from `home.config`.
+
+**Discovery**: In the v19 search view, `Umbraco.Cms.Core.Constants...` bound to the view's `Umbraco` (`UmbracoHelper`) property and failed with `CS1061`.
+
+**Resolution**: Prefixed the namespace with `global::`.
+
+**Discovery**: On the first boot of a fresh v19 site, uSync's own `SyncSectionMigration` can fail with SQLite `database is locked`. It succeeds on the next boot; nothing in this package is involved.
+
+### MediaFileManager Constructor in Umbraco 19
+
+**Discovery**: `MediaFileManager` gained a `Lazy<ICoreScopeProvider>` constructor parameter in Umbraco 19, so the shared `TestHelper` no longer compiled against v19.
+
+**Resolution**: `TestHelper.CreateMediaFileManager` picks the public constructor whose parameters it can all supply (preferring the most parameters) and invokes it by reflection, which works on every major without `#if`.
+
 ### uSync Folder Naming
 
-**Discovery**: uSync v13.x stores files under `uSync/v9/` while uSync v16.x and v17.x use `uSync/v17/`. The folder name relates to the uSync format version, not the Umbraco version.
+**Discovery**: uSync v13.x stores files under `uSync/v9/` while uSync v16.x and v17.x use `uSync/v17/`. The v18 and v19 sites use `uSync/v18/` and `uSync/v19/`. The folder name relates to the uSync format version, not the Umbraco version.
 
 ## Resource Leaks
 

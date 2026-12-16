@@ -81,6 +81,16 @@ All three extractors wrap `WordprocessingDocument.Open()`, `PresentationDocument
 
 The search view uses `GroupedOr` across `fileTextContent` and `nodeName` fields, allowing users to search by document content or filename. The `OpenXmlCategory` scope ensures only OpenXml documents are returned, not other Examine results.
 
+## Umbraco 19 — Umbraco Search instead of Examine
+
+Umbraco 19 replaced Examine with Umbraco Search, so the `OpenXmlIndex` approach (custom `LuceneIndex`, populator, cache-refresher handler, validator) has nothing to plug into. Umbraco's own `Umbraco.Cms.Search.Extension.FileToText` package already resolves files on upload properties, asks registered `IFileValueHandler`s for their text and writes it into `Umb_Media`, `Umb_Content` and `Umb_PublishedContent` as `{propertyAlias}_FileText`. On v19 the package is therefore just a handler: the extraction chain is unchanged, and media lifecycle, trash and rebuilds become Umbraco Search's responsibility.
+
+The sources are split into `Common/` (every variant), `Examine/` (v13/17/18) and `Search/` (v19), chosen per wrapper with the `ExamineOpenXmlIntegration` MSBuild property, rather than using `#if` directives. Both integrations expose `AddExamineOpenXml()` so the builder extension name is the same on every major.
+
+### Detecting the document type without an extension
+
+`IFileValueHandler.GetFileContentsAsync` receives only a stream; the extension is seen in `CanHandle` but not passed on. The handler reads the main part's content type from the package's `[Content_Types].xml` (WordprocessingML, PresentationML or SpreadsheetML) and routes to the matching extractor through `IOpenXmlTextExtractorFactory`. The read is capped at 1 MB with DTD processing prohibited and no `XmlResolver`. Non-seekable streams are buffered up to the existing 100 MB limit so the zip can be opened twice.
+
 ## Umbraco 17 — DevelopmentMode.Backoffice
 
 Umbraco 17 requires the `Umbraco.Cms.DevelopmentMode.Backoffice` NuGet package when using `ModelsMode: InMemoryAuto`. Without it, runtime Razor compilation fails and all front-end views return 404 with a misleading "No physical template file was found" log message.

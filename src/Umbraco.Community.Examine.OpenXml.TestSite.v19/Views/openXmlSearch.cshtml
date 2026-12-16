@@ -1,0 +1,83 @@
+﻿@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage
+
+@using Umbraco.Cms.Core.Search
+
+@inject ISearcherResolver SearcherResolver
+
+@{
+    Layout = "master.cshtml";
+    var searchQuery = Context.Request.Query["q"].ToString();
+    var indexAlias = global::Umbraco.Cms.Core.Constants.Search.IndexAliases.DraftMedia;
+}
+
+<header class="masthead" style="background-image: url('/assets/img/home-bg.jpg')">
+    <div class="container position-relative px-4 px-lg-5">
+        <div class="row gx-4 gx-lg-5 justify-content-center">
+            <div class="col-md-10 col-lg-8 col-xl-7">
+                <div class="site-heading">
+                    <h1>@Model.Name</h1>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<div class="container px-4 px-lg-5">
+    <div class="row gx-4 gx-lg-5 justify-content-center">
+        <div class="col-md-10 col-lg-8 col-xl-7">
+            <form action="@Model.Url()" method="GET">
+                <div class="input-group mb-3">
+                    <input type="text" class="form-control" placeholder="Search documents..." name="q" value="@searchQuery" />
+                    <button class="btn btn-primary" type="submit">Search</button>
+                </div>
+            </form>
+
+            @if (!string.IsNullOrWhiteSpace(searchQuery))
+            {
+                var searcher = SearcherResolver.GetSearcher(indexAlias);
+
+                if (searcher != null)
+                {
+                    // On Umbraco 19 the package feeds Umbraco Search's FileToText extension, which adds
+                    // the document text to the media index as a {propertyAlias}_FileText text field. A
+                    // full-text query matches it alongside the media item's other text fields.
+                    var results = await searcher.SearchAsync(
+                        indexAlias,
+                        query: searchQuery,
+                        filters: null,
+                        facets: null,
+                        sorters: null,
+                        culture: null,
+                        segment: null,
+                        accessContext: null,
+                        skip: 0,
+                        take: 50,
+                        maxSuggestions: 0,
+                        cancellationToken: Context.RequestAborted);
+
+                    <p class="mb-4">Found <strong>@results.Total</strong> result(s) for "<em>@searchQuery</em>" in <code>@indexAlias</code></p>
+
+                    foreach (var document in results.Documents)
+                    {
+                        var media = Umbraco.Media(document.Id);
+
+                        <div class="post-preview mb-4">
+                            <h2 class="post-title">@(media?.Name ?? document.Id.ToString())</h2>
+                            @if (media != null)
+                            {
+                                <p class="text-muted"><a href="@media.Url()">@media.Url()</a></p>
+                            }
+                        </div>
+                        <hr />
+                    }
+                }
+                else
+                {
+                    <div class="alert alert-warning">
+                        No searcher is registered for the <code>@indexAlias</code> index.
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</div>

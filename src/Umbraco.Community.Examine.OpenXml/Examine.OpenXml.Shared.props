@@ -3,22 +3,23 @@
   <!--
     Shared definition for the three package projects that build this component:
 
-      Umbraco.Community.Examine.OpenXml.v13\...v13.csproj  -> Umbraco 13 (net8.0)
       Umbraco.Community.Examine.OpenXml.v17\...v17.csproj  -> Umbraco 17 (net10.0)
       Umbraco.Community.Examine.OpenXml.v18\...v18.csproj  -> Umbraco 18 (net10.0)
+      Umbraco.Community.Examine.OpenXml.v19\...v19.csproj  -> Umbraco 19 (net11.0, Umbraco Search)
 
     This directory (Umbraco.Community.Examine.OpenXml) is NOT a project. It is the single
-    home for the shared C# sources. The three wrapper projects above compile these files and
+    home for the shared C# sources. The wrapper projects above compile these files and
     produce the same assembly name and PackageId; only the target framework and the
-    Umbraco.Cms.Web.Common range differ. The sources are identical across all majors - there
-    are no #if preprocessor directives.
+    Umbraco dependency differ, plus the integration (see the compile items below). The sources
+    are identical within an integration - there are no #if preprocessor directives.
 
     Why three project files rather than one multi-targeted project: Umbraco 17 and Umbraco 18
     both run on net10.0, so a single TargetFrameworks list cannot express "net10.0 against
     Umbraco 17" and "net10.0 against Umbraco 18" at the same time. Each major therefore gets
     its own project, its own restore and its own release line - see docs/BUILDING.md.
 
-    Add new source files to this directory; all three variants pick them up automatically.
+    Add new source files to Common\, Examine\ or Search\; every variant for that integration
+    picks them up automatically.
   -->
 
   <PropertyGroup>
@@ -58,11 +59,26 @@
     <PackageIcon>icon.png</PackageIcon>
   </PropertyGroup>
 
-  <!-- Shared C# sources. Build output is excluded. -->
+  <!--
+    Shared C# sources, split by integration:
+
+      Common\   - text extraction; compiled into every variant
+      Examine\  - the OpenXmlIndex Examine/Lucene integration (Umbraco 17, 18)
+      Search\   - the Umbraco Search FileToText integration (Umbraco 19+)
+
+    Each wrapper sets ExamineOpenXmlIntegration to Examine or Search before importing this file.
+  -->
   <ItemGroup>
-    <Compile Include="$(ExamineOpenXmlSharedDir)**\*.cs"
-             Exclude="$(ExamineOpenXmlSharedDir)bin\**\*.cs;$(ExamineOpenXmlSharedDir)obj\**\*.cs" />
+    <Compile Include="$(ExamineOpenXmlSharedDir)Common\**\*.cs" />
+    <Compile Include="$(ExamineOpenXmlSharedDir)$(ExamineOpenXmlIntegration)\**\*.cs"
+             Condition="'$(ExamineOpenXmlIntegration)' == 'Examine' Or '$(ExamineOpenXmlIntegration)' == 'Search'" />
   </ItemGroup>
+
+  <Target Name="ValidateExamineOpenXmlIntegration"
+          BeforeTargets="CollectPackageReferences;BeforeBuild"
+          Condition="'$(ExamineOpenXmlIntegration)' != 'Examine' And '$(ExamineOpenXmlIntegration)' != 'Search'">
+    <Error Text="ExamineOpenXmlIntegration must be set to Examine or Search before importing Examine.OpenXml.Shared.props (got '$(ExamineOpenXmlIntegration)')." />
+  </Target>
 
   <!-- Common to every major - the OpenXml SDK does the text extraction. -->
   <ItemGroup>

@@ -5,7 +5,7 @@
       "ImageUrl": "https://github.com/justin-nevitech.png"
     },
     "Category": "Search",
-    "Description": "Extracts text content from OpenXml documents (.docx, .pptx, .xlsx) uploaded to the Umbraco media library and indexes it using Examine, making Office document content fully searchable.",
+    "Description": "Extracts text content from OpenXml documents (.docx, .pptx, .xlsx) uploaded to the Umbraco media library and indexes it using Examine (Umbraco 17 and 18) or Umbraco Search (Umbraco 19), making Office document content fully searchable.",
     "LicenseTypes": [ "Free" ],
     "IssueTrackerUrl": "https://github.com/justin-nevitech/Umbraco.Community.Examine.OpenXml/issues",
     "PackageType": "Package",

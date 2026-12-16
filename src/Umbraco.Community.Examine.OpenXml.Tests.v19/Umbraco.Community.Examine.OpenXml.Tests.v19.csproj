@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Runs the shared test suite against the Umbraco 19 variant of the package.
+    Owns no sources of its own - see ..\Umbraco.Community.Examine.OpenXml.Tests.
+  -->
+
+  <PropertyGroup>
+    <!-- Set before the import so it wins over the shared default. -->
+    <TargetFramework>net11.0</TargetFramework>
+    <!-- Which integration's sources to compile: Examine (17, 18) or Search (19+). -->
+    <ExamineOpenXmlIntegration>Search</ExamineOpenXmlIntegration>
+  </PropertyGroup>
+
+  <Import Project="..\Umbraco.Community.Examine.OpenXml.Tests\Examine.OpenXml.Tests.Shared.props" />
+
+  <PropertyGroup>
+    <AssemblyName>Umbraco.Community.Examine.OpenXml.Tests.v19</AssemblyName>
+    <RootNamespace>Umbraco.Community.Examine.OpenXml.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Umbraco.Community.Examine.OpenXml.v19\Umbraco.Community.Examine.OpenXml.v19.csproj" />
+  </ItemGroup>
+
+</Project>
