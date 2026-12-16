@@ -120,6 +120,17 @@ leading major of the pushed tag, so tagging `17.2.3` packs the `.v17` project an
 the `.v18` project. A tag whose major is not 17, 18 or 19 fails the build rather than publishing
 the wrong variant.
 
+Publishing uses [NuGet trusted publishing](https://learn.microsoft.com/nuget/nuget-org/trusted-publishing):
+the job has `id-token: write`, and the `NuGet/login` action exchanges its GitHub OIDC token for an
+API key that lasts one hour. No long-lived key is stored. One-off setup:
+
+1. On nuget.org, add a trusted publishing policy for this repository's owner and name, with the
+   workflow file `release.yml` (no environment).
+2. In the repository, add the Actions secret `NUGET_USER` set to the nuget.org profile name (not
+   the email address).
+3. The old `NUGET_API_KEY` secret is no longer used and can be deleted (and its key revoked on
+   nuget.org).
+
 The previously published `1.x` releases (a single package multi-targeting `net8.0`/`net9.0`/`net10.0`)
 remain on NuGet and are unaffected.
 

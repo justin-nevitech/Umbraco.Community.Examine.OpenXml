@@ -42,7 +42,7 @@ Check these files are up to date:
 - A tag major with no matching project fails the job rather than publishing the wrong variant
 - The suite for the major being published runs before the pack step
 - Version is injected via `/p:Version=${{github.ref_name}}`
-- `NUGET_API_KEY` secret is referenced
+- Publishing uses trusted publishing: `id-token: write` permission, a `NuGet/login` step with `user: ${{secrets.NUGET_USER}}`, and the push uses `steps.login.outputs.NUGET_API_KEY` (no stored API key)
 
 ## 6. Report
 Summarize the results as a checklist with pass/fail for each item.
