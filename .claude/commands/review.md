@@ -14,10 +14,17 @@ Review ALL source files in `src/Umbraco.Community.Examine.OpenXml/` for:
 - Notification handlers must not throw (log and return instead)
 - Extraction failures must not crash the indexing pipeline
 
-## Examine Index Consistency
+## Examine Index Consistency (`Examine/`, Umbraco 17/18)
 - Media create/update/delete/trash all handled in `OpenXmlCacheNotificationHandler`
 - `OpenXmlValueSetValidator` filters recycle bin items during rebuild
 - `OpenXmlIndexPopulator` correctly pages through all media
+
+## Umbraco Search Handler (`Search/`, Umbraco 19)
+- `OpenXmlFileValueHandler.CanHandle` accepts `.docx`/`.pptx`/`.xlsx` case-insensitively and rejects null/empty
+- `GetFileContentsAsync` returns `string.Empty` on every failure and only lets `OperationCanceledException` escape
+- The 100 MB limit is enforced before buffering (seekable) and while buffering (non-seekable)
+- `[Content_Types].xml` is read with a size cap, DTD processing prohibited and no `XmlResolver`
+- Registration in `OpenXmlSearchBuilderExtensions` keeps the duplicate-registration guard and `AddUnique` for overridable services
 
 ## Text Extraction Completeness
 - Word: body, headers, footers, footnotes, endnotes extracted via `Paragraph.InnerText`
@@ -27,8 +34,8 @@ Review ALL source files in `src/Umbraco.Community.Examine.OpenXml/` for:
 
 ## Multi-major support
 - New sources live in the shared folder `src/Umbraco.Community.Examine.OpenXml/`, not in a `.vNN` wrapper project
-- Each wrapper project's Umbraco range floor is the lowest release of its major (13.0.0, 17.0.0, 18.0.0)
-- No `#if` directives needed — code should be identical across every Umbraco major
+- Each wrapper project's Umbraco range floor is the lowest release of its major (17.0.0, 18.0.0, 19.0.0)
+- No `#if` directives needed — code should be identical within an integration; `Common/` compiles into every variant, `Examine/` into v17/18, `Search/` into v19
 - Build every variant: `dotnet build src/Umbraco.Community.Examine.OpenXml.slnx`
 
 Report ALL findings with file paths and line numbers. Flag severity as Critical, High, Medium, or Low.

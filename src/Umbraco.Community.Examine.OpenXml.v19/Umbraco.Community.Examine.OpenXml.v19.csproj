@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <!--
+    Umbraco 19 variant of the package.
+
+    This project owns NO sources of its own: it compiles the shared files in
+    ..\Umbraco.Community.Examine.OpenXml via Examine.OpenXml.Shared.props, and produces the
+    same assembly name and PackageId as the other variants.
+
+    Umbraco 19 replaced the built-in Examine integration with Umbraco Search, so this variant
+    compiles the Search\ sources instead of Examine\: it plugs the OpenXml text extractors into
+    Umbraco.Cms.Search.Extension.FileToText as IFileValueHandler implementations rather than
+    owning an index of its own.
+
+    This produces the 19.x releases of the package. See docs/BUILDING.md.
+  -->
+
+  <PropertyGroup>
+    <!-- Set before the import so the shared default (net10.0) does not apply. -->
+    <TargetFramework>net11.0</TargetFramework>
+    <!-- Which integration's sources to compile: Examine (17, 18) or Search (19+). -->
+    <ExamineOpenXmlIntegration>Search</ExamineOpenXmlIntegration>
+  </PropertyGroup>
+
+  <Import Project="..\Umbraco.Community.Examine.OpenXml\Examine.OpenXml.Shared.props" />
+
+  <!-- Set after the import so they win over the shared Examine wording. -->
+  <PropertyGroup>
+    <Description>Extracts text content from OpenXml documents (.docx, .pptx, .xlsx) uploaded to Umbraco and adds it to Umbraco Search through the FileToText extension, making Office document content fully searchable.</Description>
+    <PackageTags>umbraco;umbraco-marketplace;umbraco-search;search;openxml</PackageTags>
+  </PropertyGroup>
+
+  <!--
+    The floor is the lowest release of the major, so every 19.x patch is a valid host.
+    This range flows into the packed nuspec. FileToText brings in Umbraco.Cms.Search.Core and,
+    through it, Umbraco.Cms.Core - nothing else is referenced.
+  -->
+  <ItemGroup>
+    <PackageReference Include="Umbraco.Cms.Search.Extension.FileToText" Version="[19.0.0, 20.0.0)" />
+  </ItemGroup>
+
+</Project>

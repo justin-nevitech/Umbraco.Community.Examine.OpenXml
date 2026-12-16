@@ -3,16 +3,16 @@
   <!--
     Shared definition for the three test projects that run this suite:
 
-      Umbraco.Community.Examine.OpenXml.Tests.v13\...v13.csproj  -> against the Umbraco 13 package
       Umbraco.Community.Examine.OpenXml.Tests.v17\...v17.csproj  -> against the Umbraco 17 package
       Umbraco.Community.Examine.OpenXml.Tests.v18\...v18.csproj  -> against the Umbraco 18 package
+      Umbraco.Community.Examine.OpenXml.Tests.v19\...v19.csproj  -> against the Umbraco 19 package
 
     This directory (Umbraco.Community.Examine.OpenXml.Tests) is NOT a project. It is the single
     home for the test sources, mirroring how Umbraco.Community.Examine.OpenXml holds the shared
-    product sources. All three wrappers compile these same files, so every test runs against
-    every supported Umbraco major.
+    product sources. Every wrapper compiles the shared and Common\ tests, plus those for its integration, so
+    each test runs against every Umbraco major it applies to.
 
-    Add new test files here; all three wrappers pick them up automatically.
+    Add new test files here; every wrapper for that integration picks them up automatically.
   -->
 
   <PropertyGroup>
@@ -37,11 +37,23 @@
     <PackageReference Include="Moq" Version="4.*" />
   </ItemGroup>
 
-  <!-- Shared test sources. Each wrapper's own bin/obj are excluded. -->
+  <!--
+    Shared test sources, split the same way as the package sources: the root and Common\ are
+    compiled into every wrapper, plus Examine\ or Search\ chosen by ExamineOpenXmlIntegration,
+    which each wrapper sets before importing this file.
+  -->
   <ItemGroup>
-    <Compile Include="$(MSBuildThisFileDirectory)**\*.cs"
-             Exclude="$(MSBuildThisFileDirectory)bin\**\*.cs;$(MSBuildThisFileDirectory)obj\**\*.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)*.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Common\**\*.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)$(ExamineOpenXmlIntegration)\**\*.cs"
+             Condition="'$(ExamineOpenXmlIntegration)' == 'Examine' Or '$(ExamineOpenXmlIntegration)' == 'Search'" />
   </ItemGroup>
+
+  <Target Name="ValidateExamineOpenXmlIntegration"
+          BeforeTargets="CollectPackageReferences;BeforeBuild"
+          Condition="'$(ExamineOpenXmlIntegration)' != 'Examine' And '$(ExamineOpenXmlIntegration)' != 'Search'">
+    <Error Text="ExamineOpenXmlIntegration must be set to Examine or Search before importing Examine.OpenXml.Tests.Shared.props (got '$(ExamineOpenXmlIntegration)')." />
+  </Target>
 
   <!--
     The real .docx/.pptx/.xlsx documents the extractor tests parse. Linked from the shared
